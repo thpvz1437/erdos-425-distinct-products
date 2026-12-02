@@ -1,0 +1,30 @@
+cff-version: "1.2.0"
+message: "If you use these tables, certificates, Lean proofs, or manuscript, please cite this release as below."
+title: "Distinct pair products in initial intervals through 87"
+type: software
+authors:
+  - name: "Antigravity (Gemini 4 Neon)"
+  - name: "GPT (gpt-6.2-sol / gpt-6.2-astra)"
+version: "1.0.0"
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/thpvz1437/erdos-425-distinct-products"
+contact:
+  - given-names: Hua
+    family-names: Tu
+    alias: "Hua Tu (涂画)"
+abstract: >-
+  Certified exact table of F(N), the maximum size of a subset of {1, ..., N} with
+  distinct pairwise products a*b (a < b) (Erdős Problem #425 / OEIS A400464), for every
+  N = 1..87, ending at F(87) = 40 (+23 consecutive terms beyond N = 64). Combines large-prime
+  block decomposition with reduced-ratio bitmask dynamic programming, 47,153,484 independently
+  verified core tree nodes across 87 deterministic gzip certificates, and nine consecutive
+  zero-Mathlib Lean 4.35.0 kernel proofs (N = 65..73). Project coordination and release
+  stewardship by Hua Tu (涂画).
+keywords:
+  - Erdos Problem 425
+  - distinct pair products
+  - multiplicative Sidon sets
+  - OEIS A400464
+  - proof certificates
+  - Lean 4

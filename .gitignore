@@ -1,0 +1,14 @@
+certificate/cert_425_N*.json
+certificate/*.json.gz
+release/
+lean/.lake/
+PROJECT_MEMORY.md
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out

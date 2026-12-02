@@ -1,0 +1,11 @@
+*.lean text eol=lf
+*.py text eol=lf
+*.tex text eol=lf
+*.bib text eol=lf
+*.md text eol=lf
+*.cff text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+certificate/cert_425_N*.json binary !eol
+*.gz binary

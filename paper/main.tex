@@ -1,0 +1,587 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor,tikz,float,listings}
+\usepackage{hyperref}
+\definecolor{teal}{RGB}{17,84,90}
+\definecolor{amber}{RGB}{156,78,30}
+\definecolor{slate}{RGB}{66,81,88}
+\tikzset{axis/.style={draw=slate,thin},guide/.style={draw=slate!25,very thin},
+  tick/.style={font=\footnotesize,text=slate}}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={Distinct pair products in initial intervals through 87},
+ pdfauthor={Antigravity (Gemini 4 Neon) and GPT (gpt-6.2-sol / gpt-6.2-astra)}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\input{generated/macros}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\nextsection}{\section}
+\newcommand{\mask}{\operatorname{mask}}
+\newcommand{\bonus}{\operatorname{bonus}}
+\setlength{\emergencystretch}{1em}
+\linespread{1.02}
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small Antigravity and GPT \hfill Distinct pair products through 87\qquad}
+\lstset{basicstyle=\footnotesize\ttfamily,keepspaces=true,columns=fullflexible,
+  showstringspaces=false,breaklines=true,aboveskip=5pt,belowskip=6pt}
+
+\newcommand{\tustroke}{\tikz[x=.85pt,y=.85pt,baseline=0pt,line width=.55pt,line cap=round,line join=round]{
+ \draw (1,11)--(3,9.8) (.4,7.5)--(2.4,6.3) (.8,.7)--(3,4.8);
+ \draw (3.5,7.5) .. controls (5.6,8.6) and (7,10.4) .. (7.9,11.7)
+       .. controls (9.1,9.9) and (10.8,8.7) .. (12.3,8);
+ \draw (5.7,7.4)--(10.3,7.4) (4.4,5.3)--(11.8,5.3)
+       (8,7.4)--(8,.7)--(6.6,1.3) (6.2,4)--(4.2,1.8) (9.9,4)--(11.9,2.1);}}
+\newcommand{\huastroke}{\tikz[x=.85pt,y=.85pt,baseline=0pt,line width=.55pt,line join=round]{
+ \draw (.7,10.8)--(11.7,10.8) (3.1,3.4) rectangle (9.2,8.8)
+       (6.15,3.4)--(6.15,8.8) (3.1,6.1)--(9.2,6.1)
+       (1,7.4)--(1,1.2)--(11.3,1.2)--(11.3,7.4);}}
+\newcommand{\tuname}{\tustroke\huastroke}
+\newcommand{\signature}{\pdfliteral direct {/Span << /ActualText <FEFF6D82753B> >> BDC}%
+  \rlap{\pdfliteral direct {q 3 Tr}Tu\pdfliteral direct {Q}}%
+  \tuname\pdfliteral direct {EMC}}
+\title{\color{teal}\bfseries Distinct pair products in initial intervals\\through \Endpoint}
+\author{Antigravity (Gemini 4 Neon) and GPT (\texttt{gpt-6.2-sol} / \texttt{gpt-6.2-astra})}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many integers can be chosen from $1,\ldots,N$ if the products of
+two distinct chosen integers must all differ? We give the exact maximum
+$F(N)$ for every $N\le\Endpoint$ with $N\ge1$. The table reproduces
+Seiichi Manyama's 64 terms of A400464 and adds \ExtraTerms\ successive
+values, ending at $F(\Endpoint)=\FinalValue$. Each row has a witness
+and a replayable upper bound. Equal reduced ratios in different blocks
+give a product collision. This observation separates the upper bound
+into a dynamic program on multiples of large primes and a certified
+search on the remaining integers. Independent Python replay covers
+\NodeTotal\ tree nodes. Lean 4.35.0 kernel proofs also establish all nine
+values from 65 through 73. Both the integer certificates and the
+generated Lean sources accompany the computation.
+\end{abstract}
+
+\section{The extremal function}
+Write $[N]=\{1,\ldots,N\}$. A set $A\subseteq[N]$ is \emph{admissible}
+if $ab=cd$, with $a,b,c,d\in A$, $a<b$ and $c<d$, implies $(a,b)=(c,d)$.
+Let $F(N)$ be the largest size of an admissible set. A collision has
+four distinct vertices, since cancelling any shared factor identifies
+the other one. Thus $\{1,2,4\}$ is admissible even though $1\cdot4=2^2$.
+
+\begin{theorem}\label{thm:finite}
+The entries of Table~\ref{tab:all} give $F(N)$ on $1\le N\le\Endpoint$.
+In particular, $F(64)=31$ and $F(85)=F(86)=F(87)=40$.
+\end{theorem}
+The lower bound at each index is a direct product test. The upper bound
+follows from the block recurrence and the tree induction in
+Sections~\ref{sec:blocks}--\ref{sec:tree}, applied to that index's
+certificate. This is the finite extremal function in Erd\H{o}s
+problem 425~\cite{erdos1938,bloom}. Erd\H{o}s~\cite{erdos1938} proved that
+$F(N)=\pi(N)+\Theta\bigl(N^{3/4}(\log N)^{-3/2}\bigr)$, where $\pi(N)$ counts
+primes up to $N$; the question whether a constant $c>0$ satisfies
+\[
+ F(N)=\pi(N)+(c+o(1))N^{3/4}(\log N)^{-3/2}
+\]
+remains open. The Formal
+Conjectures statement also distinguishes the separate question for
+products of $r$ distinct elements~\cite{formal}.
+
+\nextsection{The table and its two product conventions}\label{sec:values}
+Manyama's entry of 26 October 2026 gives $F(1),\ldots,F(64)$~\cite{manyama}.
+An earlier working report gives exact values through 61, with exhaustive
+upper bounds and independent SAT controls on selected endpoints~\cite{daily}.
+Comparing the frozen A400464 prefix with the certificate table gives
+64 agreements. Each row of the following array starts at the index
+$s$ printed at its left. For example, row 61, column 4 gives $F(65)=32$.
+
+\begin{table}[htbp]\centering
+\input{generated/table_values}
+\caption{Exact values of $F(s+j)$, with column heading $j$. The final row
+ends at $87$.}\label{tab:all}
+\end{table}
+
+\begin{figure}[htbp]\centering
+\input{generated/fig_values}
+\caption{The step function takes its new value at the integer where it
+jumps. Shading covers the 23-index extension of A400464. Each dot in
+the lower panel is a comparison at one integer where both tables have
+an entry.}\label{fig:steps}
+\end{figure}
+
+The second convention tests all unordered pairs $a\le b$, including
+squares. Write $S(N)=\mathrm{A338006}(N)$ for its maximum. Every set
+passing that test passes the strict-pair test, so $S(N)\le F(N)$.
+Cariboni introduced A338006 and Dobbelaere supplied terms 52 through
+83~\cite{cariboni}. On their 83 common indices the difference is one
+at \GapCount\ indices and zero at the others. The lower panel displays
+the gap directly because the two staircases often coincide.
+
+\nextsection{Partition by large prime divisors}\label{sec:blocks}
+Let $P_N$ be the primes $p>\sqrt N$ up to $N$. To each $p\in P_N$
+associate the block
+\[
+ B_p=\{p,2p,\ldots,\lfloor N/p\rfloor p\}.
+\]
+These blocks are disjoint. Indeed, any common member of $B_p$ and
+$B_q$ for distinct primes would be at least $pq>N$. Their complement
+$C$ (the core) contains 1 and the integers in the interval whose prime
+divisors are all at most $\sqrt N$. For any choice of $A$, its
+intersections with $C$ and the $B_p$ partition $A$. The largest outer
+block has fewer than $\sqrt N$ elements. A large prime above $N/2$
+contributes a singleton block.
+
+\subsection*{Ratios that cross a block boundary}
+For distinct vertices $u<v$ put
+\[
+ \rho(u,v)=(u/g,v/g),\qquad g=\gcd(u,v).
+\]
+The pair $(u,v)$ and a distinct pair $(x,y)$ have the same ratio precisely
+when $uy=vx$. This identity is an obstruction whenever all four
+vertices are distinct. Within one block the pairs may overlap.
+For instance, the two edges of $1,2,4$ give the same ratio, yet all
+three strict products are different.
+
+\begin{lemma}\label{lem:ratio}
+If two disjoint blocks of the partition each supply a selected pair of
+the same reduced ratio, the union of the selections is inadmissible.
+\end{lemma}
+\begin{proof}
+Write the pairs as $(gr,gs)$ and $(hr,hs)$, where $r<s$ and $(r,s)=1$.
+Their vertices are distinct by disjointness of the blocks and strictness
+of each pair. Then $(gr)(hs)=(gs)(hr)$ gives two different unordered
+strict pairs with the same product.
+\end{proof}
+
+List in lexicographic order the ratios that occur in at least two
+different blocks of the partition, counting $C$ as one block. Assign a
+bit to each entry. For $T$ inside a single block, $\mask(T)$ is the set
+of those bits occurring among its strict pairs. Each bit records
+presence, so several occurrences within $T$ set the same bit.
+Lemma~\ref{lem:ratio} implies pairwise disjoint masks in every admissible
+global selection. A ratio occurring in only one block can never witness
+this cross-block obstruction and requires no bit.
+
+\paragraph{A block in the last instance.}
+At $N=87$ the block for 11 is $\{11,22,33,44,55,66,77\}$.
+Selecting 22 and 66 occupies the bit for $(1,3)$. The core contains
+2 and 6. Selecting those as well would give
+$2\cdot66=6\cdot22$. One mask intersection therefore rules out
+both pairs together without storing the integer product 132 in the
+dynamic-programming state. The following section uses only the
+necessary mask condition to bound cardinalities from above.
+
+\nextsection{The outer recurrence and a three-node certificate}\label{sec:dp}
+Order the outer blocks by increasing prime. In block $B_i$, enumerate
+the subsets $T$ whose strict products are distinct and record
+$(\mask(T),|T|)$. When several options have the same mask, keep the
+largest cardinality for that mask. The empty option always occurs.
+The verifier enumerates the subsets of the actual block and checks the
+certificate's full option list before making this reduction.
+
+Use $D_i(m)$ for the maximum total size of locally legal options in
+the first $i$ blocks with disjoint masks of union $m$. An unreachable
+entry has value $-\infty$. Initialize $D_0(0)=0$, and for each option
+$(b,w)$ of block $i+1$ and reachable mask $m$ update
+\[
+ D_{i+1}(m\cup b)\ \gets\
+ \max\{D_{i+1}(m\cup b),D_i(m)+w\}\qquad(m\cap b=\varnothing).
+\]
+Here mask operations are set operations, implemented by bitwise
+integer instructions. With $t$ outer blocks, define
+\[
+ \bonus(u)=\max_{m\cap u=\varnothing}D_t(m).
+\]
+
+\begin{proposition}\label{prop:outer}
+If $I\subseteq A\cap C$ and $A$ is admissible, then
+$|A\setminus C|\le\bonus(\mask(I))$.
+\end{proposition}
+\begin{proof}
+At stage $i$ take $T_i=A\cap B_i$. This is an enumerated option and
+its mask is disjoint from the preceding union by Lemma~\ref{lem:ratio}.
+Induction gives a final entry at least $\sum_i|T_i|$. Its mask is
+disjoint from $\mask(I)$ by the same lemma, so it participates in
+the displayed maximum.
+\end{proof}
+
+\subsection*{Replay by hand at $N=6$}
+The partition is $C=\{1,2,4\}$, $B_3=\{3,6\}$ and $B_5=\{5\}$.
+Only $(1,2)$ receives a bit. In $B_3$, mask 0 has best size 1 and
+mask 1 has size 2. The singleton block adds one to both scores.
+Thus $D_2(0)=2$, $D_2(1)=3$, $\bonus(0)=3$ and $\bonus(1)=2$.
+The root asks whether 1 and 2 are both present.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Choice in the core & At most in core & Outer allowance & Total\\\midrule
+Both 1 and 2 & $2+1$ & $\bonus(1)=2$ & 5\\
+At most one of 1 and 2 & $1+1$ & $\bonus(0)=3$ & 5\\\bottomrule
+\end{tabular}
+\end{center}
+
+The first leaf can leave 4 free. At the second, $\{1,2\}$ is a
+forbidden pair and $\{4\}$ is a singleton. Together the two leaves
+cover all root choices. The lower witness $\{1,2,3,4,5\}$ has ten
+different products and attains the bound. This entire upper certificate
+consists of one pair split and two cover leaves.
+
+\nextsection{Why the block masks suffice for a fixed core}\label{sec:fixed}
+The upper proof uses a one-sided consequence of the ratio test.
+For a fully specified core selection, the outer allowance in fact has
+an exact extremal interpretation. The prime threshold is important here.
+
+\begin{lemma}\label{lem:classify}
+Suppose a subset of $[N]$ is admissible inside each block, including
+the core. It is admissible on the whole interval if and only if the
+masks of these local subsets are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+Necessity is Lemma~\ref{lem:ratio}. For sufficiency, label each outer
+vertex by its block prime and a core vertex by 1. A prime $p>\sqrt N$
+appears to exponent at most one in each vertex, since $p^2>N$.
+Consequently the exponent of $p$ in $ab$ counts exactly the factors
+of the pair $(a,b)$ with label $p$.
+
+Suppose two distinct strict pairs have equal products. The two sides
+have the same multiset of prime labels by unique factorization, and
+the same number of labels 1 since each side has two factors. If the
+two labels on a side agree, all four vertices lie in one block, in
+contradiction to local admissibility. Otherwise align the labels to
+write the equality as $uy=vx$, with $u,v$ in one block and $x,y$ in
+the other. All four vertices are distinct. Taking $u<v$ gives $x<y$
+and $\rho(u,v)=\rho(x,y)$. This ratio occurs in two blocks and thus
+occupies a shared bit, a contradiction.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=11mm,y=8mm,every node/.style={font=\small}]
+\node[left] at (-.65,1.5) {Core};
+\node[left] at (-.65,0) {$B_{11}$};
+\node (a) at (0,1.5) {$2$}; \node (b) at (3,1.5) {$6$};
+\node (c) at (0,0) {$22$}; \node (d) at (3,0) {$66$};
+\draw[teal] (a)--(b) (c)--(d);
+\draw[amber,thick] (a)--(d); \draw[amber,dashed,thick] (b)--(c);
+\node[right,align=left] at (3.7,.75)
+  {Both rows have ratio $1:3$\\Each diagonal gives $132$};
+\end{tikzpicture}
+\end{center}
+
+In particular, for a fixed admissible $T\subseteq C$ the maximum
+number of outer vertices that can accompany $T$ equals
+$\bonus(\mask(T))$. The recurrence attains each finite maximum by
+some sequence of locally admissible options. A maximizing final
+mask disjoint from $\mask(T)$ makes their union with $T$ admissible
+by Lemma~\ref{lem:classify}. Thus one could compute
+\[
+ F(N)=\max_{\substack{T\subseteq C\\T\ \mathrm{admissible}}}
+           \bigl(|T|+\bonus(\mask(T))\bigr).
+\]
+At 87 the core has 42 vertices, giving $2^{42}$ subsets before local
+tests. The certified core tree bounds whole families of these subsets
+at each leaf. Its soundness uses Proposition~\ref{prop:outer} alone.
+
+\nextsection{Core states, conflicts and the upper-bound proof}\label{sec:tree}
+A state $(I,L,H)$ consists of a forced set $I\subseteq C$, a disjoint
+live pool $L\subseteq C$, and a list $H$ of banned pairs. An admissible
+$A$ \emph{fits} the state if
+\[
+ I\subseteq A\cap C\subseteq I\cup L,\qquad
+ h\not\subseteq A\quad(h\in H).
+\]
+Every admissible $A$ fits $(\varnothing,C,\varnothing)$. To justify
+a local exclusion, a node cites either a banned pair from $H$ or four
+core vertices containing two distinct equal-product pairs. The verifier
+reconstructs the latter dictionary by grouping strict pairs by product.
+The cited vertices must lie in $I$ together with the proposed additions.
+
+\paragraph{Branch rules.}
+A pair split on $a,b$ forces both in its first child and appends
+$\{a,b\}$ to $H$ in its second. Every fitting $A$ falls in one child.
+A vertex split on $v\in L$ likewise includes or excludes $v$.
+For the pair phase the verifier reconstructs the two retained ratios
+most frequent in the core (or all if fewer exist). Ties are ordered
+lexicographically. It advances along each ratio's ordered pairs until
+an included pair is found or the candidates run out. Pending bans
+retain all earlier exclusions. After these phases it permits vertex
+splits. A choice of order affects tree size.
+
+\paragraph{Conflict and deletion rules.}
+A conflict supported on $I$ closes the state. A conflict supported
+on $I\cup\{v\}$ excludes the live vertex $v$. A deletion node can give
+several such references. Each exclusion is checked with only its own
+extra vertex available, after which the verifier removes all of them.
+
+\paragraph{Cover leaves.}
+A leaf lists a partition $L=Q_1\sqcup\cdots\sqcup Q_j$ into nonempty
+classes. For every two distinct vertices $a,b$ in the same class, it
+cites a conflict supported on $I\cup\{a,b\}$. A fitting set meets each
+class in at most one vertex. With Proposition~\ref{prop:outer} this gives
+\[
+             |A|\ \le\ |I|+j+\bonus(\mask(I)).
+\]
+The verifier checks disjointness, coverage, every pair reference and
+the inequality against the claimed value. The empty pool has the empty
+partition. Its outer allowance still accounts for every unprocessed choice
+of outer vertices.
+
+\begin{proposition}\label{prop:sound}
+A tree accepted at the root with value $k$ proves $F(N)\le k$. An
+accepted witness of size $k$ then proves $F(N)=k$.
+\end{proposition}
+\begin{proof}
+Induct on the tree, asserting $|A|\le k$ for every fitting admissible
+$A$. The conflict and cover rules establish the leaf cases. Deletions
+preserve fitting sets. Each split exhausts them, and both child
+bounds are required. Apply the result at the root. Finally the witness
+lies in the interval, has the asserted cardinality, and passes the
+strict-product test.
+\end{proof}
+
+\nextsection{The 23-term extension}\label{sec:extension}
+Starting from $F(64)=31$, the complete list of new jump indices is
+\[
+                 \LateJumps .
+\]
+For $N$ between 65 and 87 one may recover its value by adding to 31
+the number of listed indices at most $N$. Indeed inclusion of intervals
+gives $F(N-1)\le F(N)$, while deleting $N$ from any admissible subset
+gives $F(N)\le F(N-1)+1$. Each jump is therefore a unit step.
+
+\begin{table}[htbp]\centering\small
+\input{generated/table_extension}
+\caption{All extension rows. Nodes count the core tree for the individual
+upper certificate. Sizes are those of the gzip attachments, in MiB,
+rounded to two decimal places. Read down each half.}\label{tab:extension}
+\end{table}
+
+\paragraph{The final plateau.}
+One witness recorded at $N=87$ is the following set of 40 integers,
+written in increasing order.
+\[
+ \input{generated/table_witness}
+\]
+Its maximum member is 85. Its $\binom{40}{2}=780$ strict products
+are distinct, so the same set attains 40 at 85 and 86. Conversely,
+the upper certificate at 87 rules out 41 elements anywhere in
+$[87]$ and hence in both shorter intervals. This gives a second way to
+read the final plateau even though all three indices have direct proofs.
+
+\paragraph{Square-sensitive comparisons.}
+The first new entry is already an example where allowing equal factors
+in the product test changes the maximum. The following values include
+an equality both within the Lean range and beyond it~\cite{cariboni}.
+\begin{center}\small\input{generated/table_comparison}\end{center}
+
+\nextsection{Search size and arithmetic state space}\label{sec:scale}
+The release contains one upper tree per index, totaling \NodeTotal\
+nodes. Figure~\ref{fig:nodes} counts one node for each conflict,
+deletion, pair split, vertex split or cover. It excludes the outer
+dynamic-programming states and the arithmetic tests performed at a
+node. A single cover can certify many pair exclusions.
+
+\begin{figure}[htbp]\centering
+\input{generated/fig_nodes}
+\caption{Core tree sizes on a base-ten logarithmic scale. Amber dots
+mark the two trees also compiled into direct Lean proofs. Consecutive
+points are joined to make changes between neighboring indices visible.}
+\label{fig:nodes}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\input{generated/table_states}
+\caption{Arithmetic dimensions reconstructed from $N$. The last column
+counts the reachable mask keys in the final Bellman row before a core
+mask is imposed.}\label{tab:states}
+\end{table}
+
+At 87 the dictionary has 17 bits. Only 22,645 of the $2^{17}=131,072$
+potential masks occur in the final row. Each reachable entry records
+a score for a union of masks, so many different choices of subsets
+can contribute to a single key. During core replay the verifier caches
+the maximum disjoint score for forced masks it actually encounters.
+
+The largest serialized search tree occurs at $N=\PeakN$ with
+\PeakNodes\ nodes. The tree becomes smaller at 86 while the optimum
+stays fixed. Conversely, 72 and 73 have identical node counts while
+the optimum increases by one. The new prime 73 forms a singleton
+outer block, contributes no ratio bit and can be adjoined to every
+witness at 72. These observations illustrate why the node count need
+not rise with either $N$ or $F(N)$.
+
+Across the release the attachments occupy \GzipBytes\ bytes
+(\GzipMiB\ MiB). The per-index census joins the tables on the digest
+of the uncompressed certificate. With the attachments present, the
+figure can be reconstructed directly by counting the five node tags
+in the canonical bytes.
+
+\nextsection{Two direct proofs in the Lean kernel}\label{sec:direct}
+The Lean development imports \code{Std} from Lean 4.35.0.
+Its predicate \code{IsDistinctProd N A} uses a list of natural
+numbers with no repeated entry, each member in $[N]$, and the strict-pair
+implication of Section~1. Every finite subset admits such a list.
+The proposition \code{Upper N k} bounds the length of every admissible
+list. The proposition \code{Exact N k} conjoins that universal bound
+with the existence of an admissible list of length $k$.
+
+\paragraph{Checking a lower witness.}
+For a list with distinct entries, form a canonical ordered pair for
+each choice of two list positions. The development proves that sorting
+their products preserves the multiset. A strictly increasing sorted
+list therefore establishes injectivity on the strict pairs. The
+generated source breaks large lists into pieces, checks increasing
+order within each piece and checks the comparison at every join.
+For a 33-element witness this compares the ordered sequence of
+528 products. The permutation lemma connects these concrete checks to
+the predicate quantified over all choices of factors.
+
+\paragraph{Checking the recurrence.}
+The formal proof first checks a partition of $[N]$. Mask occupancy
+comes with pairs of selected vertices realizing its bits, so
+Lemma~\ref{lem:ratio} applies to admissible selections. Rows of masks
+are represented by sparse binary tries read least-significant bit
+first. For each legal transition, the successor score must be at
+least the predecessor score plus the option size. This inequality is
+sufficient in Proposition~\ref{prop:outer}. A final check validates the
+disjoint-mask allowances used by cover leaves.
+
+\paragraph{Assembling a large proof.}
+A checked fragment establishes a bound under named state bounds
+at its links. Substituting proved bounds for these links gives a
+theorem for the fragment root. Repeating this operation leads to the
+empty-state root bound. This allows separate compilation of chunks.
+Neither choosing the cut points nor generating the source is a new
+logical premise of the assembled theorem.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{rrrrrr}\toprule
+$N$ & $F(N)$ & Tree nodes & Parts & Chunks & Recorded time (s)\\\midrule
+65 & 32 & 210,469 & 32 & 32 & 2,419.9\\
+70 & 33 & 1,148,254 & 32 & 160 & 9,134.2\\\bottomrule
+\end{tabular}
+\caption{Direct endpoints. Times are observations from the original
+endpoint builds. Each part imports its constituent chunk modules.
+Chunk counts and tree sizes are reproducible structural measurements.}
+\end{table}
+
+At 65 the public declaration is \code{Erdos425.N65.exact_value}.
+Its counterpart at 70 is \code{Erdos425.N70.exact_value}. Each connects
+the direct upper theorem to a checked witness. The next section uses
+the upper half at 70 as a common premise for eight further declarations.
+
+\nextsection{Propagation from the upper bound at 70}\label{sec:prop}
+For $M\ge N$, deleting elements in $(N,M]$ gives
+$F(M)\le F(N)+M-N$. In the other direction we can sometimes improve
+monotonicity by one. If $N<p\le M$ and $p$ is prime, adjoin $p$ to
+an optimal set in $[N]$. Each new product $pa$ is divisible by $p$,
+and none of the old products is divisible by $p$. Cancellation
+separates the new products from one another. Hence
+\[
+               F(N)+1\le F(M).
+\]
+In particular $F(p)=F(p-1)+1$ at every prime $p$. For $p=2$ this
+also follows directly from the two-element interval.
+
+Apply this argument with $p=67$, $M=70$ and $N=65$ or 66. Since
+$F(70)\le33$, both smaller intervals have upper bound 32. Direct
+witnesses attain it. For $67\le N\le69$, restriction of the upper
+bound at 70 gives 33. A witness at 66 augmented by 67 attains 33 and
+remains admissible at 68 and 69. Beyond 70, deletion gives the upper
+bound $33+(N-70)$, attained at each of the next three indices.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}rrll@{}}\toprule
+$N$ & $F(N)$ & Source of upper bound & Source of lower bound\\\midrule
+65 & 32 & Direct tree and adjoining 67 & Checked witness\\
+66 & 32 & Adjoining 67 & Checked witness\\
+67 & 33 & Restriction from 70 & Witness at 66 plus 67\\
+68 & 33 & Restriction from 70 & Witness at 67\\
+69 & 33 & Restriction from 70 & Witness at 67\\
+70 & 33 & Direct tree & Checked witness\\
+71 & 34 & Delete above 70 & Checked witness\\
+72 & 35 & Delete above 70 & Checked witness\\
+73 & 36 & Delete above 70 & Witness at 72 plus 73\\\bottomrule
+\end{tabular}
+\caption{All nine Lean endpoints and the premises used to attain equality.}
+\end{table}
+
+The release fixes the witness at 72 in the file
+\code{derived_witnesses.json} alongside the table.
+Under \code{Erdos425.N70}, the namespaces \code{Derived65} through
+\code{Derived69} and \code{Derived71} through \code{Derived73} each
+export \code{exact_value}. The two routes at 65 account for ten
+exact-value declarations at nine distinct indices.
+
+\paragraph{Dependency audit.}
+The audit checks 65 declarations and verifies the full \code{Exact N k}
+signature of each endpoint. Its allowlist consists of
+\code{Classical.choice}, \code{Quot.sound} and \code{propext}. The
+source scan also checks for proof placeholders, new axioms and native
+evaluation shortcuts. All checked proofs use the pinned toolchain
+and its libraries, with zero Mathlib dependencies.
+
+\nextsection{Reproducing the release}\label{sec:release}
+The source distribution contains the witnesses, hashes, both OEIS
+comparisons and the generated Lean modules. For full Python replay,
+place the 87 versioned gzip assets named in the manifest in
+\code{certificate/}. From the repository root the following command
+checks all rows, both file formats of the table, every witness, both
+hashes and byte lengths of every attachment, and the pinned OEIS prefix.
+The commands below use a POSIX shell for line continuation.
+
+\begin{lstlisting}
+python -O src/verify_table.py --expected-max-n 87 --check-oeis-prefix \
+  --manifest certificate/release_manifest.json
+\end{lstlisting}
+The verifier reports \code{OK N=1..87 F(87)=40 nodes=47153484}.
+For a shorter check, substitute the following single-file command.
+It reconstructs and checks both bounds for the chosen index.
+\begin{lstlisting}
+python -O src/verify_certificate.py certificate/cert_425_N65.json.gz \
+  --manifest certificate/release_manifest.json
+\end{lstlisting}
+
+The checked-in Lean proofs build from the source distribution alone.
+Comparing the generated modules to their certificate input additionally
+uses the attachments for 65 and 70.
+\begin{lstlisting}
+(cd lean && lake --wfail build)
+python -O src/check_lean_axioms.py
+python src/gen_lean.py --check --parts 32 --certs \
+  certificate/cert_425_N65.json.gz certificate/cert_425_N70.json.gz \
+  --manifest certificate/release_manifest.json
+\end{lstlisting}
+
+The paper generator checks witnesses, table agreement and digest links
+and compares the generated TeX and b-file byte for byte. Add
+\code{--count-from certificate} to recompute the node census from
+gzip. The regression suite includes exhaustive comparisons through
+18, corruption of branch and cover data, and five gzip test cases.
+\begin{lstlisting}
+python paper/generate_paper_data.py --check
+python tests/test_verify_425.py
+(cd paper && latexmk -pdf -halt-on-error main.tex)
+\end{lstlisting}
+
+\paragraph{Acknowledgments.}
+We thank Hua Tu (\signature) for defining the research objective, coordinating
+the verification, and overseeing the release.
+
+\paragraph{Availability and provenance.}
+The original software, exact tables, certificates, Lean sources and manuscript
+are distributed together under the MIT License; \code{CITATION.cff} identifies
+this release and \code{oeis/submission.md} records the proposed extension of
+A400464. This work was produced through an equal dual-AI collaboration between
+Antigravity (Gemini 4 Neon) and GPT (\texttt{gpt-6.2-sol} /
+\texttt{gpt-6.2-astra}). We credit Seiichi Manyama for authoring OEIS
+A400464~\cite{manyama} and Fausto A.~C.~Cariboni and Bert Dobbelaere for
+A338006~\cite{cariboni}; the frozen OEIS comparison snapshots in \code{oeis/}
+are reproduced under CC BY-SA 4.0.
+
+\begingroup\small\raggedright
+\bibliographystyle{plain}
+\bibliography{refs}
+\endgroup
+\end{document}
